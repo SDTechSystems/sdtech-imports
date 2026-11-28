@@ -9,6 +9,9 @@ import { NUMBER_LOCALE } from '@/lib/currency';
 import { buildStatementText, rp, shortDate, type StatementLine } from '@/lib/customer-statement';
 import { downloadOrShareFile } from '@/lib/file-utils';
 import { whatsappNumber, whatsappUserUrl } from '@/lib/customer-account';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '@/lib/db';
+import { hslToHex, needsDarkText, resolveThemeColor } from '@/lib/brand-color';
 
 interface Props {
   open: boolean;
@@ -22,6 +25,12 @@ interface Props {
 }
 
 export default function CustomerStatement({ open, onOpenChange, storeName, customerName, phone, whatsappUser, lines, credit }: Props) {
+  // Encabezado con el color y el logo de la tienda.
+  const storeSettings = useLiveQuery(() => db.storeSettings.toCollection().first());
+  const accent = resolveThemeColor(storeSettings?.themeColor);
+  const accentHex = hslToHex(accent);
+  const accentDark = hslToHex({ ...accent, l: Math.max(10, accent.l - 18) });
+  const headerText = needsDarkText(accentHex) ? '#111827' : '#ffffff';
   const { t } = useTranslation('settings');
   const ref = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
@@ -118,12 +127,16 @@ export default function CustomerStatement({ open, onOpenChange, storeName, custo
 
         <div className="rounded-lg border overflow-hidden">
           <div ref={ref} style={{ background: '#ffffff', color: '#111827', padding: 20, fontFamily: 'system-ui, sans-serif', width: '100%' }}>
-            <div style={{ background: 'linear-gradient(135deg, #1E1B6E, #6A2FD6)', color: '#fff', borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ background: `linear-gradient(135deg, ${accentDark}, ${accentHex})`, color: headerText, borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>{storeName}</div>
                 <div style={{ fontSize: 12, opacity: 0.9 }}>{t('statement.title')} · {today}</div>
               </div>
-              <img src="/sdtech-logo-circle.png" alt="SD Tech Imports" width={64} height={64} style={{ width: 64, height: 64, flexShrink: 0 }} />
+              {storeSettings?.logo ? (
+                <img src={storeSettings.logo} alt={storeName} style={{ maxWidth: 96, maxHeight: 64, width: 'auto', height: 'auto', flexShrink: 0, background: '#ffffff', borderRadius: 8, padding: 4 }} />
+              ) : (
+                <img src="/sdtech-logo-circle.png" alt={storeName} width={64} height={64} style={{ width: 64, height: 64, flexShrink: 0 }} />
+              )}
             </div>
             <div style={{ marginTop: 14, fontSize: 13 }}>
               <span style={{ color: '#6B7280' }}>{t('statement.customer')}: </span>

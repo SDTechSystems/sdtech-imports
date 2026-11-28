@@ -1,4 +1,4 @@
-import { FileSpreadsheet, BarChart3, PackageCheck, PackageSearch, Plane, QrCode, type LucideIcon } from 'lucide-react';
+import { FileSpreadsheet, BarChart3, PackageCheck, PackageSearch, Plane, QrCode, Receipt, type LucideIcon } from 'lucide-react';
 import { db } from './db';
 
 /**
@@ -23,6 +23,13 @@ export interface WhatsNewFeature {
 }
 
 export const FEATURES: WhatsNewFeature[] = [
+  {
+    id: '2026-11-receipt-branding',
+    icon: Receipt,
+    iconColor: 'text-primary bg-primary/10',
+    publishedAt: '2026-11-28',
+    cta: { to: '/settings/receipt' },
+  },
   {
     id: '2026-11-tax-report',
     icon: FileSpreadsheet,

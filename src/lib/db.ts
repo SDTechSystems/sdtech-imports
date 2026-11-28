@@ -366,7 +366,7 @@ export interface StoreSettings {
   receiptFooter: string;
   onboardingDone: boolean;
   lastBackupAt: Date | null;
-  themeColor?: string; // HSL hue string e.g. "25" for orange
+  themeColor?: string; // tono predefinido ("205") o color propio en hexadecimal ("#0A7CC1")
   logo?: string; // base64 JPEG compressed via compressImage()
   deviceId: string;
   multiUserEnabled?: boolean; // CR-multiuser: opt-in flag
@@ -378,6 +378,15 @@ export interface StoreSettings {
   cloudStoreId?: string | null; // cloud store ID yang di-bind ke device ini untuk sync
   printLogo?: boolean; // toggle to print store logo on ESC/POS receipt
   hideWatermark?: boolean; // toggle to hide FreeKasir.com credit/watermark on ESC/POS receipt
+  receiptShowLogo?: boolean; // logo en el recibo en imagen (por defecto sí)
+  receiptLogoSize?: 'small' | 'medium' | 'large';
+  receiptHeader?: string; // líneas bajo el nombre de la tienda: NIT, régimen, redes, horario
+  receiptShowAddress?: boolean;
+  receiptShowPhone?: boolean;
+  receiptShowCashier?: boolean;
+  receiptShowCustomer?: boolean;
+  receiptShowPaymentMethod?: boolean;
+  receiptPaperWidth?: 58 | 80; // ancho del papel de la impresora térmica, en mm
   investor?: Partial<InvestorConfig>; // reparto de ganancias con el inversionista
   verifyBaseUrl?: string; // dirección pública de la app para el QR de los recibos
   lastExchangeRate?: number; // última tasa de cambio usada (pesos por dólar)

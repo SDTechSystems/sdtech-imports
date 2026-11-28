@@ -51,7 +51,7 @@ export default function LoginScreen() {
         <div className="flex flex-col items-center text-center mb-8">
           <div className="w-20 h-20 rounded-2xl bg-primary/10 text-primary flex items-center justify-center overflow-hidden mb-3">
             {storeSettings?.logo ? (
-              <img src={storeSettings.logo} alt={t('loginScreen.logoAlt')} className="w-full h-full object-cover" />
+              <img src={storeSettings.logo} alt={t('loginScreen.logoAlt')} className="w-full h-full object-contain bg-white p-1" />
             ) : (
               <Store className="w-8 h-8" />
             )}

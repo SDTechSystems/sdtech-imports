@@ -176,7 +176,7 @@ export default function DailyReportReceipt({ open, onClose, data }: DailyReportR
           {/* Store Header */}
           <div className="text-center mb-2">
             {data.storeSettings?.logo && (
-              <img src={data.storeSettings.logo} alt={t('dailyReceipt.logoAlt')} className="w-12 h-12 object-contain mx-auto mb-1" />
+              <img src={data.storeSettings.logo} alt={t('dailyReceipt.logoAlt')} className="object-contain mx-auto mb-1" style={{ maxWidth: 140, maxHeight: 56, width: 'auto', height: 'auto' }} />
             )}
             <p className="font-bold text-xs">{data.storeSettings?.storeName || t('dailyReceipt.storeFallback')}</p>
             {data.storeSettings?.address && <p className="text-[9px]">{data.storeSettings.address}</p>}

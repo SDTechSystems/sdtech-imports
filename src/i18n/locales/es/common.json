@@ -71,6 +71,11 @@
     "skip": "Omitir"
   },
   "whatsNewFeatures": {
+    "2026-11-receipt-branding": {
+      "title": "Tu logo, tu color y un recibo a tu medida",
+      "description": "En Ajustes → Recibo sube el logo completo (sin recortes), agrega NIT o redes, elige qué datos mostrar, el tamaño del logo y el ancho del papel. En Ajustes → Tema puedes usar el color exacto de tu marca; los Excel también lo usan.",
+      "ctaLabel": "Editar recibo"
+    },
     "2026-11-tax-report": {
       "title": "Excel para la declaración de renta",
       "description": "En Reportes → Exportar elige \"Año\" y descarga un Excel con ventas por mes, categoría y producto, compras, inventario inicial y final, bajas, gastos y cartera. Son cifras de apoyo para revisar con tu contador.",
@@ -134,7 +139,10 @@
     "red": "Rojo",
     "pink": "Rosado",
     "teal": "Verde azulado",
-    "yellow": "Amarillo"
+    "yellow": "Amarillo",
+    "custom": "Color propio",
+    "hexLabel": "Código",
+    "customHint": "Pega el color de tu marca, p. ej. #0A7CC1"
   },
   "printer": {
     "store": "Tienda",
@@ -187,7 +195,8 @@
     },
     "shipping": "Envio",
     "verify": "Escanea para ver tu compra en línea",
-    "verifyTracking": "Escanea para ver tu compra y seguir tu pedido"
+    "verifyTracking": "Escanea para ver tu compra y seguir tu pedido",
+    "paymentMethod": "Pago"
   },
   "permissions": {
     "create_transaction": {
@@ -271,6 +280,10 @@
     "storeName": "TIENDA LA ESPERANZA",
     "address": "Bogotá",
     "phone": "3001234567",
-    "item": "Arroz con pollo"
+    "item": "Arroz con pollo",
+    "receiptNo": "Recibo No. 0001",
+    "payment": "Efectivo",
+    "cashier": "Cajero: Ana",
+    "customer": "Cliente: Luis"
   }
 }

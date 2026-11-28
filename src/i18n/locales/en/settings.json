@@ -142,7 +142,8 @@
     "theme": {
       "title": "Theme Color",
       "description": "Customize the app accent color",
-      "permissionLabel": "Manage Store Settings"
+      "permissionLabel": "Manage Store Settings",
+      "excelHint": "This color is also used for the headers of the Excel files the app exports."
     },
     "backup": {
       "title": "Backup & Restore",
@@ -1192,15 +1193,40 @@
   },
   "receiptSettings": {
     "title": "Receipt Settings",
-    "printLogoLabel": "Print Store Logo",
-    "printLogoDescription": "Print the store logo at the very top of the physical receipt. Ensure your thermal printer supports image/bitmap printing.",
-    "footerLabel": "Receipt Footer Text",
+    "printLogoLabel": "Print logo on the thermal printer",
+    "printLogoDescription": "Prints the logo at the top of the paper receipt. The printer must support images (most 58 and 80 mm thermal printers do).",
+    "footerLabel": "Receipt footer text",
     "hideWatermarkLabel": "Hide Application Watermark",
     "hideWatermarkDescActive": "Hide the \"Printed From SD Tech Imports App\" watermark at the bottom of the receipt.",
     "saveSuccess": "Receipt settings saved successfully",
     "saveFailed": "Failed to save receipt settings",
     "verifyUrlLabel": "Online receipt address (QR)",
-    "verifyUrlDesc": "Each receipt QR opens recibos.sdtechsystems.dev, where the customer sees the purchase. Leave it empty to use that address; change it only if you host the app on another domain."
+    "verifyUrlDesc": "Each receipt QR opens recibos.sdtechsystems.dev, where the customer sees the purchase. Leave it empty to use that address; change it only if you host the app on another domain.",
+    "logoTitle": "Store logo",
+    "logoHint": "Upload your business logo. It is kept whole, without cropping. A PNG with a white or transparent background works best; thermal printers print it in black and white.",
+    "logoSaved": "Logo saved",
+    "logoRemoved": "Logo removed",
+    "showLogoLabel": "Show logo on the digital receipt",
+    "showLogoDesc": "The receipt you download or share on WhatsApp.",
+    "logoSizeLabel": "Logo size",
+    "logoSize": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "headerLabel": "Text under the name",
+    "headerPlaceholder": "Tax ID 900.123.456-7\nSimplified tax regime\nInstagram @mystore",
+    "headerDesc": "Up to 6 lines: tax ID, tax regime, opening hours, social media or anything you want at the top.",
+    "fieldsTitle": "Details shown on the receipt",
+    "showAddress": "Store address",
+    "showPhone": "Store phone",
+    "showPaymentMethod": "Payment method",
+    "showCashier": "Cashier name",
+    "showCustomer": "Customer name",
+    "footerDesc": "Up to 6 lines: thank-you note, exchange policy, warranty or contact details.",
+    "paperWidthLabel": "Printer paper width",
+    "paperWidthDesc": "58 mm is the most common small roll; 80 mm is used by counter printers.",
+    "previewHint": "This is how the receipt will look with your store's details. Save to apply the changes."
   },
   "cloudBackup": {
     "title": "Automatic cloud backup",

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import ThemeColorPicker from '@/components/ThemeColorPicker';
 import { setThemeColor } from '@/hooks/use-theme-color';
+import { DEFAULT_THEME_COLOR } from '@/lib/brand-color';
 import { useAuth } from '@/hooks/use-auth';
 import LockedPage from '@/components/LockedPage';
 
@@ -34,9 +35,10 @@ export default function ThemeSettings() {
       <Card className="border-0 shadow-sm">
         <CardContent className="p-4">
           <ThemeColorPicker
-            value={storeSettings?.themeColor ?? '215'}
+            value={storeSettings?.themeColor ?? DEFAULT_THEME_COLOR}
             onChange={hue => setThemeColor(hue)}
           />
+          <p className="text-xs text-muted-foreground mt-4">{t('masterData.theme.excelHint')}</p>
         </CardContent>
       </Card>
     </div>

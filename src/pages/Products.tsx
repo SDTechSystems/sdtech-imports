@@ -15,6 +15,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { compressImage } from '@/lib/image-utils';
+import { excelAccent } from '@/lib/brand-color';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';
 import BarcodeScanner from '@/components/BarcodeScanner';
@@ -225,10 +226,11 @@ export default function Produk() {
       const widths = [30, 15, 18, 15, 12, 22, 13, 12, 16, 40, 20];
       worksheet.columns = templateHeaders().map((header, i) => ({ header, width: widths[i] }));
 
+      const accent = excelAccent((await db.storeSettings.toCollection().first())?.themeColor);
       const headerRow = worksheet.getRow(1);
-      headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      headerRow.font = { bold: true, color: { argb: accent.font } };
       headerRow.eachCell((cell) => {
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: accent.fill } };
         cell.alignment = { vertical: 'middle', horizontal: 'left' };
       });
       headerRow.height = 24;
@@ -242,9 +244,9 @@ export default function Produk() {
         { header: t('excel.template.refUnits'), width: 25 },
       ];
       const refHeaderRow = refSheet.getRow(1);
-      refHeaderRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      refHeaderRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0284C7' } };
-      refHeaderRow.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D9488' } };
+      refHeaderRow.font = { bold: true, color: { argb: accent.font } };
+      refHeaderRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: accent.fill } };
+      refHeaderRow.getCell(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: accent.fill } };
       const cats = categories || [];
       const unts = units || [];
       for (let i = 0; i < Math.max(cats.length, unts.length); i++) {

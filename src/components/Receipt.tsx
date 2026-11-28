@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner';
 import { db, type Transaction, type StoreSettings, type TransactionItemRecord } from '@/lib/db';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { isNativePlatform, printNativeBluetooth, getESCPOSData } from '@/lib/printer';
+import { isNativePlatform, printNativeBluetooth, buildReceiptBytes } from '@/lib/printer';
+import { getReceiptOptions, screenLogoBox, textLines } from '@/lib/receipt-options';
 import { Capacitor } from '@capacitor/core';
 import { downloadOrShareFile } from '@/lib/file-utils';
 import { CURRENCY_SYMBOL, NUMBER_LOCALE } from '@/lib/currency';
@@ -37,6 +38,9 @@ export default function Receipt({ open, onClose, transaction, items, storeSettin
   const rp = (n: number) => `${CURRENCY_SYMBOL} ${n.toLocaleString(numberLocale)}`;
 
   const storeName = storeSettings?.storeName || t('receipt.storeFallback');
+  const opts = getReceiptOptions(storeSettings);
+  const logoBox = screenLogoBox(opts.logoSize);
+  const footerLines = textLines(opts.footer);
 
   // QR para verificar la autenticidad del recibo en línea.
   const verifyBase = getVerifyBaseUrl(storeSettings);
@@ -170,7 +174,7 @@ export default function Receipt({ open, onClose, transaction, items, storeSettin
       const server = await device.gatt.connect();
       const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
       const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
-      const data = new TextEncoder().encode(getESCPOSData(printData));
+      const data = await buildReceiptBytes(printData);
       
       for (let i = 0; i < data.length; i += 100) {
         const chunk = data.slice(i, i + 100);
@@ -197,14 +201,18 @@ export default function Receipt({ open, onClose, transaction, items, storeSettin
         <div ref={receiptRef} className="bg-white text-black p-4 rounded-lg mx-auto" style={{ width: '280px', fontFamily: 'monospace', fontSize: '12px' }}>
           {/* Store Header */}
           <div className="text-center mb-2">
-            {storeSettings?.logo ? (
-              <img src={storeSettings.logo} alt={t('receipt.logoAlt')} className="w-16 h-16 object-contain mx-auto mb-1" />
-            ) : (
-              <img src="/sdtech-logo.png" alt={t('receipt.logoAlt')} className="w-36 h-auto object-contain mx-auto mb-2" />
+            {opts.showLogo && (
+              <img
+                src={storeSettings?.logo || '/sdtech-logo.png'}
+                alt={t('receipt.logoAlt')}
+                className="object-contain mx-auto mb-1"
+                style={{ maxWidth: logoBox.maxWidth, maxHeight: logoBox.maxHeight, width: 'auto', height: 'auto' }}
+              />
             )}
             <p className="font-bold text-sm">{storeName}</p>
-            {storeSettings?.address && <p className="text-[10px]">{storeSettings.address}</p>}
-            {storeSettings?.phone && <p className="text-[10px]">{storeSettings.phone}</p>}
+            {textLines(opts.header).map((line, i) => <p key={i} className="text-[10px]">{line}</p>)}
+            {opts.showAddress && storeSettings?.address && <p className="text-[10px]">{storeSettings.address}</p>}
+            {opts.showPhone && storeSettings?.phone && <p className="text-[10px]">{storeSettings.phone}</p>}
           </div>
 
           <div className="border-t border-dashed border-gray-400 my-2" />
@@ -215,14 +223,14 @@ export default function Receipt({ open, onClose, transaction, items, storeSettin
           </div>
           <div className="flex justify-between text-[10px] mb-1">
             <span>{format(new Date(transaction.date), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</span>
-            <span>{paymentMethodName}</span>
+            {opts.showPaymentMethod && <span>{paymentMethodName}</span>}
           </div>
-          {cashierName && (
+          {opts.showCashier && cashierName && (
             <div className="flex justify-between text-[10px]">
               <span>{t('receipt.cashierLabel')}: {cashierName}</span>
             </div>
           )}
-          {transaction.customerName && (
+          {opts.showCustomer && transaction.customerName && (
             <div className="flex justify-between text-[10px]">
               <span>{t('receipt.customerLabel')}: {transaction.customerName}</span>
             </div>
@@ -302,9 +310,9 @@ export default function Receipt({ open, onClose, transaction, items, storeSettin
           <div className="border-t border-dashed border-gray-400 my-2" />
 
           {/* Footer */}
-          <p className="text-center text-[10px] text-gray-500">
-            {storeSettings?.receiptFooter || t('receipt.footerFallback')}
-          </p>
+          <div className="text-center text-[10px] text-gray-500 whitespace-pre-line">
+            {footerLines.length ? footerLines.join('\n') : t('receipt.footerFallback')}
+          </div>
 
           {/* QR de verificación */}
           {qrDataUrl && (
@@ -316,7 +324,7 @@ export default function Receipt({ open, onClose, transaction, items, storeSettin
           )}
 
           {/* Watermark */}
-          {!storeSettings?.hideWatermark && (
+          {!opts.hideWatermark && (
             <div className="text-center text-[9px] text-gray-400 mt-2 pt-1 border-t border-dotted border-gray-200 space-y-0.5">
               <p>{t('receipt.watermarkLine1')}</p>
               <p className="font-semibold">{t('receipt.watermarkLine2')}</p>

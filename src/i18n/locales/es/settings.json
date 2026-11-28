@@ -142,7 +142,8 @@
     "theme": {
       "title": "Color del tema",
       "description": "Personaliza el color de acento de la aplicación",
-      "permissionLabel": "Gestionar ajustes de la tienda"
+      "permissionLabel": "Gestionar ajustes de la tienda",
+      "excelHint": "Este color también se usa en los encabezados de los archivos de Excel que exporta la app."
     },
     "backup": {
       "title": "Copia de seguridad y restauración",
@@ -1192,15 +1193,40 @@
   },
   "receiptSettings": {
     "title": "Ajustes del recibo",
-    "printLogoLabel": "Imprimir logo de la tienda",
-    "printLogoDescription": "Imprime el logo de la tienda en la parte superior del recibo físico. Asegúrate de que tu impresora térmica admita la impresión de imágenes/mapas de bits.",
+    "printLogoLabel": "Imprimir logo en la impresora térmica",
+    "printLogoDescription": "Imprime el logo arriba del recibo en papel. La impresora debe admitir imágenes (casi todas las térmicas de 58 y 80 mm lo hacen).",
     "footerLabel": "Texto del pie del recibo",
     "hideWatermarkLabel": "Ocultar marca de agua de la aplicación",
     "hideWatermarkDescActive": "Oculta la marca de agua \"Impreso desde la app SD Tech Imports\" en la parte inferior del recibo.",
     "saveSuccess": "Ajustes del recibo guardados correctamente",
     "saveFailed": "No se pudieron guardar los ajustes del recibo",
     "verifyUrlLabel": "Dirección del recibo en línea (QR)",
-    "verifyUrlDesc": "El QR de cada recibo abre recibos.sdtechsystems.dev, donde el cliente ve su compra. Déjalo vacío para usar esa dirección; cámbiala solo si publicas la app en otro dominio."
+    "verifyUrlDesc": "El QR de cada recibo abre recibos.sdtechsystems.dev, donde el cliente ve su compra. Déjalo vacío para usar esa dirección; cámbiala solo si publicas la app en otro dominio.",
+    "logoTitle": "Logo de la tienda",
+    "logoHint": "Sube el logo de tu negocio. Se guarda completo, sin recortes. Funciona mejor un PNG con fondo blanco o transparente; en la impresora térmica sale en blanco y negro.",
+    "logoSaved": "Logo guardado",
+    "logoRemoved": "Logo quitado",
+    "showLogoLabel": "Mostrar logo en el recibo digital",
+    "showLogoDesc": "El recibo que se descarga o se comparte por WhatsApp.",
+    "logoSizeLabel": "Tamaño del logo",
+    "logoSize": {
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
+    },
+    "headerLabel": "Texto bajo el nombre",
+    "headerPlaceholder": "NIT 900.123.456-7\nRégimen simple de tributación\nInstagram @mitienda",
+    "headerDesc": "Hasta 6 líneas: NIT, régimen, horario, redes sociales o lo que quieras mostrar arriba.",
+    "fieldsTitle": "Datos que aparecen en el recibo",
+    "showAddress": "Dirección de la tienda",
+    "showPhone": "Teléfono de la tienda",
+    "showPaymentMethod": "Método de pago",
+    "showCashier": "Nombre del cajero",
+    "showCustomer": "Nombre del cliente",
+    "footerDesc": "Hasta 6 líneas: agradecimiento, política de cambios, garantía o datos de contacto.",
+    "paperWidthLabel": "Ancho del papel de la impresora",
+    "paperWidthDesc": "58 mm es el rollo pequeño más común; 80 mm es el de las impresoras de mostrador.",
+    "previewHint": "Así se verá el recibo con los datos de tu tienda. Guarda para aplicar los cambios."
   },
   "cloudBackup": {
     "title": "Copia automática en la nube",

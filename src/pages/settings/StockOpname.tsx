@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { downloadOrShareFile } from '@/lib/file-utils';
+import { excelAccent } from '@/lib/brand-color';
 import { getDateLocale } from '@/i18n';
 
 interface DraftItem {
@@ -187,8 +188,9 @@ export default function StockOpnamePage() {
       ws.mergeCells('A1:F1');
       const titleCell = ws.getCell('A1');
       titleCell.value = t('stockOpname.excel.templateTitle');
-      titleCell.font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FFFFFF' } };
-      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '3B82F6' } };
+      const accent = excelAccent((await db.storeSettings.toCollection().first())?.themeColor);
+      titleCell.font = { name: 'Arial', size: 14, bold: true, color: { argb: accent.font } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: accent.fill } };
       titleCell.alignment = { horizontal: 'center' };
 
       ws.mergeCells('A2:F2');

@@ -1,33 +1,33 @@
 import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
+import {
+  DEFAULT_THEME_COLOR,
+  THEME_COLORS,
+  hslToHex,
+  hslVar,
+  needsDarkText,
+  resolveThemeColor,
+} from '@/lib/brand-color';
 
-// Predefined theme color options with HSL values
-export const THEME_COLORS = [
-  { name: 'SD Tech Imports', hue: '205', saturation: '100%', lightness: '35%' },
-  { name: 'Biru', hue: '215', saturation: '100%', lightness: '50%' },
-  { name: 'Oranye', hue: '25', saturation: '95%', lightness: '53%' },
-  { name: 'Hijau', hue: '142', saturation: '71%', lightness: '45%' },
-  { name: 'Ungu', hue: '262', saturation: '83%', lightness: '58%' },
-  { name: 'Merah', hue: '0', saturation: '84%', lightness: '60%' },
-  { name: 'Pink', hue: '330', saturation: '81%', lightness: '60%' },
-  { name: 'Teal', hue: '172', saturation: '66%', lightness: '50%' },
-  { name: 'Kuning', hue: '45', saturation: '93%', lightness: '47%' },
-] as const;
+export { THEME_COLORS };
 
-export function getThemeHSL(hue: string) {
-  const preset = THEME_COLORS.find(c => c.hue === hue);
-  if (preset) return `${preset.hue} ${preset.saturation} ${preset.lightness}`;
-  return `${hue} 95% 53%`;
+/** Valor "h s% l%" del color guardado (tono predefinido o hexadecimal propio). */
+export function getThemeHSL(value: string) {
+  return hslVar(resolveThemeColor(value));
 }
 
-export function applyThemeColor(hue: string) {
-  const hsl = getThemeHSL(hue);
-  document.documentElement.style.setProperty('--primary', hsl);
-  document.documentElement.style.setProperty('--ring', hsl);
+export function applyThemeColor(value: string) {
+  const color = resolveThemeColor(value);
+  const hsl = hslVar(color);
+  const root = document.documentElement.style;
+  root.setProperty('--primary', hsl);
+  root.setProperty('--ring', hsl);
+  // Con colores claros (amarillo, celeste) el texto sobre el botón va oscuro.
+  root.setProperty('--primary-foreground', needsDarkText(hslToHex(color)) ? '222 47% 11%' : '0 0% 100%');
   // Update meta theme-color for PWA
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', `hsl(${hsl})`);
+  if (meta) meta.setAttribute('content', `hsl(${color.h} ${color.s}% ${color.l}%)`);
 }
 
 export function useThemeColor() {
@@ -39,13 +39,13 @@ export function useThemeColor() {
     }
   }, [storeSettings?.themeColor]);
 
-  return storeSettings?.themeColor ?? '215';
+  return storeSettings?.themeColor ?? DEFAULT_THEME_COLOR;
 }
 
-export async function setThemeColor(hue: string) {
+export async function setThemeColor(value: string) {
   const settings = await db.storeSettings.toCollection().first();
   if (settings?.id) {
-    await db.storeSettings.update(settings.id, { themeColor: hue });
+    await db.storeSettings.update(settings.id, { themeColor: value });
   }
-  applyThemeColor(hue);
+  applyThemeColor(value);
 }

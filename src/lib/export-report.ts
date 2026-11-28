@@ -6,6 +6,7 @@ import { Share } from '@capacitor/share';
 import { db } from '@/lib/db';
 import type { Transaction, Expense, Debt, DebtPayment } from '@/lib/db';
 import i18n, { resolveLanguage } from '@/i18n';
+import { excelAccent } from '@/lib/brand-color';
 import {
   adjustmentChecker,
   buildInventory,
@@ -174,6 +175,7 @@ export async function exportReportToExcel(rangeStart: Date, rangeEnd: Date): Pro
   const txById = new Map(transactions.map((t) => [t.id, t] as const));
 
   const storeName = storeSettings?.storeName?.trim() || t('defaultStoreName');
+  accent = excelAccent(storeSettings?.themeColor);
 
   // --- Aggregates for the Summary sheet ---
   const totalSales = transactions.reduce((s, t) => s + t.total, 0);
@@ -358,10 +360,13 @@ interface SummaryData {
   expenseSummary: Map<string, number>;
 }
 
+/** Color de los encabezados: el color de énfasis de la tienda (se fija al exportar). */
+let accent = excelAccent(undefined);
+
 function styleHeaderRow(row: ExcelJSTypes.Row) {
   row.eachCell((cell) => {
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEA7B0D' } };
+    cell.font = { bold: true, color: { argb: accent.font } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: accent.fill } };
     cell.alignment = { vertical: 'middle' };
   });
 }
@@ -679,7 +684,7 @@ function buildFiscalSheet(wb: Workbook, t: ExportT, d: FiscalData) {
   ws.addRow([t('summary.period'), `${day(d.start)} – ${day(d.end)}`]);
   ws.addRow([t('summary.generated'), format(d.generatedAt, 'dd/MM/yyyy HH:mm')]);
   const warn = ws.addRow([f('disclaimer')]);
-  warn.font = { italic: true, color: { argb: 'FF9A3412' } };
+  warn.font = { italic: true, color: { argb: 'FF4B5563' } };
   ws.mergeCells(warn.number, 1, warn.number, 3);
   warn.getCell(1).alignment = { wrapText: true, vertical: 'top' };
   warn.height = 48;

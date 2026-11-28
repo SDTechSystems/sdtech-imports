@@ -71,6 +71,11 @@
     "skip": "Skip"
   },
   "whatsNewFeatures": {
+    "2026-11-receipt-branding": {
+      "title": "Your logo, your color and a receipt that fits",
+      "description": "In Settings → Receipt upload your whole logo (no cropping), add your tax ID or social media, choose which details to show, the logo size and paper width. In Settings → Theme you can use your exact brand color; Excel files use it too.",
+      "ctaLabel": "Edit receipt"
+    },
     "2026-11-tax-report": {
       "title": "Excel for your income tax return",
       "description": "In Reports → Export choose \"Year\" and download an Excel file with sales by month, category and product, purchases, opening and closing inventory, write-offs, expenses and receivables. They are support figures to review with your accountant.",
@@ -134,7 +139,10 @@
     "red": "Red",
     "pink": "Pink",
     "teal": "Teal",
-    "yellow": "Yellow"
+    "yellow": "Yellow",
+    "custom": "Custom color",
+    "hexLabel": "Code",
+    "customHint": "Paste your brand color, e.g. #0A7CC1"
   },
   "printer": {
     "store": "Store",
@@ -187,7 +195,8 @@
     },
     "shipping": "Shipping",
     "verify": "Scan to view your purchase online",
-    "verifyTracking": "Scan to see your purchase and track your order"
+    "verifyTracking": "Scan to see your purchase and track your order",
+    "paymentMethod": "Payment"
   },
   "permissions": {
     "create_transaction": {
@@ -271,6 +280,10 @@
     "storeName": "MY STORE",
     "address": "Bogotá",
     "phone": "3001234567",
-    "item": "Chicken and Rice"
+    "item": "Chicken and Rice",
+    "receiptNo": "Receipt No. 0001",
+    "payment": "Cash",
+    "cashier": "Cashier: Ana",
+    "customer": "Customer: Luis"
   }
 }

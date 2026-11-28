@@ -82,3 +82,80 @@ function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   ctx.imageSmoothingQuality = 'high';
   return ctx;
 }
+
+/**
+ * Prepare a store logo for the receipt. Unlike product photos the logo is not
+ * cropped: wide or tall logos keep their shape. The longest side is scaled to
+ * at most `maxSide` px and transparency is kept (PNG or WebP). Where the
+ * browser can only save JPEG, transparent areas become white, as on paper.
+ */
+export function compressLogo(file: File, maxSide = 600, quality = 0.92): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          resolve(renderFitted(img, maxSide, quality));
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error('Failed to process image'));
+        }
+      };
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Target size that fits `maxSide` while keeping the aspect ratio. */
+export function fitWithin(width: number, height: number, maxSide: number): { width: number; height: number } {
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
+function renderFitted(img: HTMLImageElement, maxSide: number, quality: number): string {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  const target = fitWithin(srcW, srcH, maxSide);
+
+  let canvas = document.createElement('canvas');
+  canvas.width = srcW;
+  canvas.height = srcH;
+  getContext(canvas).drawImage(img, 0, 0);
+
+  // Halve step by step for a sharp result, as with product photos.
+  let w = srcW;
+  let h = srcH;
+  while (w / 2 >= target.width && h / 2 >= target.height) {
+    const next = document.createElement('canvas');
+    next.width = Math.round(w / 2);
+    next.height = Math.round(h / 2);
+    getContext(next).drawImage(canvas, 0, 0, w, h, 0, 0, next.width, next.height);
+    canvas = next;
+    w = next.width;
+    h = next.height;
+  }
+  if (w !== target.width || h !== target.height) {
+    const last = document.createElement('canvas');
+    last.width = target.width;
+    last.height = target.height;
+    getContext(last).drawImage(canvas, 0, 0, w, h, 0, 0, target.width, target.height);
+    canvas = last;
+  }
+
+  const webp = canvas.toDataURL('image/webp', quality);
+  if (webp.startsWith('data:image/webp')) return webp;
+  const png = canvas.toDataURL('image/png');
+  if (png.length < 400_000) return png;
+  // JPEG has no transparency: paint a white background first.
+  const flat = document.createElement('canvas');
+  flat.width = canvas.width;
+  flat.height = canvas.height;
+  const ctx = getContext(flat);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, flat.width, flat.height);
+  ctx.drawImage(canvas, 0, 0);
+  return flat.toDataURL('image/jpeg', quality);
+}

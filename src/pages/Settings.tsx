@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { compressImage } from '@/lib/image-utils';
+import { compressLogo } from '@/lib/image-utils';
 import { useAuth } from '@/hooks/use-auth';
 import { createUser, isValidPin, isValidUsername, saveSession } from '@/lib/auth';
 import { usePWAInstall } from '@/hooks/use-pwa-install';
@@ -164,7 +164,7 @@ export default function Pengaturan() {
       return;
     }
     try {
-      const compressed = await compressImage(file);
+      const compressed = await compressLogo(file);
       setStoreLogo(compressed);
     } catch {
       toast.error(t('toast.processImageFailed'));
@@ -274,7 +274,7 @@ export default function Pengaturan() {
         <CardContent className="p-4 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center overflow-hidden shrink-0">
             {storeSettings?.logo ? (
-              <img src={storeSettings.logo} alt={t('storeDialog.logoPreviewAlt')} className="w-full h-full object-cover" />
+              <img src={storeSettings.logo} alt={t('storeDialog.logoPreviewAlt')} className="w-full h-full object-contain bg-white" />
             ) : (
               <Store className="w-5 h-5" />
             )}
@@ -844,7 +844,7 @@ export default function Pengaturan() {
                   onClick={() => logoInputRef.current?.click()}
                 >
                   {storeLogo ? (
-                    <img src={storeLogo} alt={t('storeDialog.logoPreviewAlt')} className="w-full h-full object-cover" />
+                    <img src={storeLogo} alt={t('storeDialog.logoPreviewAlt')} className="w-full h-full object-contain bg-white" />
                   ) : (
                     <Camera className="w-6 h-6 text-muted-foreground/50" />
                   )}
