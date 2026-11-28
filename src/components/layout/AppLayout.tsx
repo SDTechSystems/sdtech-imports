@@ -6,6 +6,7 @@ import BottomNav from './BottomNav';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import Onboarding from '@/components/Onboarding';
 import LoginScreen from '@/components/LoginScreen';
+import PanelNotices from '@/components/PanelNotices';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from 'react-i18next';
 
@@ -39,6 +40,7 @@ export default function AppLayout() {
         <Outlet />
       </main>
       <BottomNav />
+      <PanelNotices />
     </div>
   );
 }

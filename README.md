@@ -28,9 +28,20 @@ Para que el QR funcione, conecta la copia en la nube en Ajustes con tu clave. En
 
 ## Local data and backups
 
-Sales and inventory records are stored in IndexedDB on the current device. The optional cloud backup (Cloudflare) keeps copies of the database and serves receipt verification; there is no live multi-device sync, online billing or telemetry. Local staff accounts do not provide shared access across devices.
+Sales and inventory records are stored in IndexedDB on the current device. The optional cloud backup (Cloudflare) keeps copies of the database and serves receipt verification; there is no live multi-device sync or online billing. Local staff accounts do not provide shared access across devices.
 
 Export regular JSON backups from Settings and keep a copy outside the device. Clearing browser storage or losing the device can remove the local database. The web app needs an initial visit while online before its cached interface can work offline.
+
+## Panel de SD Tech Systems (opcional)
+
+Si la publicación tiene las variables de compilación `VITE_PANEL_URL` y `VITE_PANEL_KEY` (se copian desde la ficha de la app en panel.sdtechsystems.dev), cada dispositivo, al abrir la app con internet y como mucho una vez por hora, envía al panel:
+
+- un identificador del dispositivo,
+- la versión de la app,
+- el nombre de la tienda,
+- las fechas de la última copia de seguridad local y en la nube.
+
+No envía ventas, productos, clientes ni ningún otro dato del negocio. A cambio recibe las novedades que se muestran en una ventana emergente y la fecha hasta la que la tienda tiene actualizaciones. Sin esas variables, la app no se conecta al panel.
 
 ## Run from source
 

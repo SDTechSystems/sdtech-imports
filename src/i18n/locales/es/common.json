@@ -285,5 +285,16 @@
     "payment": "Efectivo",
     "cashier": "Cajero: Ana",
     "customer": "Cliente: Luis"
+  },
+  "panelNotices": {
+    "title": "Novedades de tu app",
+    "renewTitle": "Tus actualizaciones",
+    "expiring": "Tus actualizaciones vencen el {{date}}",
+    "expiring_one": "Tus actualizaciones vencen mañana ({{date}})",
+    "expired": "Tus actualizaciones vencieron el {{date}}",
+    "renewBody": "Tu app sigue funcionando normal y tus datos no se tocan. Si renuevas, sigues recibiendo mejoras y arreglos durante un año más.",
+    "renewButton": "Escribir a {{name}}",
+    "renewMessage": "Hola, quiero renovar las actualizaciones de la app de {{store}} (vencen el {{date}}).",
+    "ok": "Entendido"
   }
 }

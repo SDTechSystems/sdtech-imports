@@ -285,5 +285,16 @@
     "payment": "Cash",
     "cashier": "Cashier: Ana",
     "customer": "Customer: Luis"
+  },
+  "panelNotices": {
+    "title": "What's new in your app",
+    "renewTitle": "Your updates",
+    "expiring": "Your updates end on {{date}}",
+    "expiring_one": "Your updates end tomorrow ({{date}})",
+    "expired": "Your updates ended on {{date}}",
+    "renewBody": "Your app keeps working as usual and your data is untouched. If you renew, you keep getting improvements and fixes for another year.",
+    "renewButton": "Message {{name}}",
+    "renewMessage": "Hi, I'd like to renew the app updates for {{store}} (they end on {{date}}).",
+    "ok": "Got it"
   }
 }
