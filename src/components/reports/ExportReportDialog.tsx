@@ -48,6 +48,17 @@ export default function ExportReportDialog({
 
   const invalidRange = !startDate || !endDate || startDate > endDate;
 
+  // Atajos para el año gravable (la declaración de renta es por año calendario).
+  const thisYear = new Date().getFullYear();
+  const setRange = (from: string, to: string) => {
+    setStartDate(from);
+    setEndDate(to);
+  };
+  const quickRanges = [
+    { label: t('exportDialog.taxYear', { year: thisYear - 1 }), from: `${thisYear - 1}-01-01`, to: `${thisYear - 1}-12-31` },
+    { label: t('exportDialog.thisYearToDate', { year: thisYear }), from: `${thisYear}-01-01`, to: format(new Date(), 'yyyy-MM-dd') },
+  ];
+
   const handleExport = async () => {
     if (invalidRange) {
       toast.error(t('exportDialog.invalidRangeToast'));
@@ -59,11 +70,15 @@ export default function ExportReportDialog({
         new Date(`${startDate}T00:00:00`),
         new Date(`${endDate}T00:00:00`),
       );
-      if (result.txCount === 0 && result.expenseCount === 0) {
+      if (result.txCount === 0 && result.expenseCount === 0 && result.purchaseCount === 0) {
         toast.info(t('exportDialog.noDataToast'));
       } else {
         toast.success(
-          t('exportDialog.successToast', { txCount: result.txCount, expenseCount: result.expenseCount }),
+          t('exportDialog.successToast', {
+            txCount: result.txCount,
+            purchaseCount: result.purchaseCount,
+            expenseCount: result.expenseCount,
+          }),
         );
       }
       onOpenChange(false);
@@ -87,6 +102,24 @@ export default function ExportReportDialog({
         </DialogHeader>
 
         <div className="space-y-4 mt-2">
+          <div className="space-y-1.5">
+            <p className="text-xs text-muted-foreground">{t('exportDialog.quickRanges')}</p>
+            <div className="flex flex-wrap gap-2">
+              {quickRanges.map((r) => (
+                <Button
+                  key={r.label}
+                  type="button"
+                  size="sm"
+                  variant={startDate === r.from && endDate === r.to ? 'default' : 'outline'}
+                  className="h-8"
+                  onClick={() => setRange(r.from, r.to)}
+                  disabled={exporting}
+                >
+                  {r.label}
+                </Button>
+              ))}
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="export-start" className="text-xs">

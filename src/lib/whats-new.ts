@@ -24,6 +24,13 @@ export interface WhatsNewFeature {
 
 export const FEATURES: WhatsNewFeature[] = [
   {
+    id: '2026-11-tax-report',
+    icon: FileSpreadsheet,
+    iconColor: 'text-success bg-success/10',
+    publishedAt: '2026-11-28',
+    cta: { to: '/reports' },
+  },
+  {
     id: '2026-11-sales-analytics',
     icon: BarChart3,
     iconColor: 'text-primary bg-primary/10',

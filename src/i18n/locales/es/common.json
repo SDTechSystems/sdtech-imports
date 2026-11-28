@@ -71,6 +71,11 @@
     "skip": "Omitir"
   },
   "whatsNewFeatures": {
+    "2026-11-tax-report": {
+      "title": "Excel para la declaración de renta",
+      "description": "En Reportes → Exportar elige \"Año\" y descarga un Excel con ventas por mes, categoría y producto, compras, inventario inicial y final, bajas, gastos y cartera. Son cifras de apoyo para revisar con tu contador.",
+      "ctaLabel": "Ir a Reportes"
+    },
     "2026-11-sales-analytics": {
       "title": "Análisis de ventas con filtros",
       "description": "En Reportes → Análisis detallado puedes ver compras por cliente, ventas en las fechas que elijas, productos, días y horas fuertes. Filtra por cliente, producto, categoría, método de pago o cajero y exporta a CSV.",

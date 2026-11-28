@@ -11,6 +11,7 @@ App de ventas, inventario, clientes e importaciones de SD Tech Imports. Es una v
 - **Envío al cliente.** Al cobrar una venta puedes escribir el envío según la distancia. Se suma al total del recibo, pero no cuenta como ganancia.
 - **Recibos con QR verificable.** Cada venta recibe un código aleatorio. El QR del recibo (en pantalla y en la impresora térmica) abre `/verificar/<código>`, una página pública que confirma si el recibo es auténtico o fue anulado.
 - **Clientes.** Nombre y teléfono son opcionales; se pide al menos un dato.
+- **Excel para la declaración de renta.** Reportes → Exportar descarga ventas por mes, categoría y producto, compras con dólares, tasa y envío, inventario inicial y final, mercancía en tránsito, bajas, gastos y cartera. Son cifras de apoyo para el contador, no contabilidad oficial.
 
 ## Nube (Cloudflare)
 

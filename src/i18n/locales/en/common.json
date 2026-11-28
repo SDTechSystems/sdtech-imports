@@ -71,6 +71,11 @@
     "skip": "Skip"
   },
   "whatsNewFeatures": {
+    "2026-11-tax-report": {
+      "title": "Excel for your income tax return",
+      "description": "In Reports → Export choose \"Year\" and download an Excel file with sales by month, category and product, purchases, opening and closing inventory, write-offs, expenses and receivables. They are support figures to review with your accountant.",
+      "ctaLabel": "Go to Reports"
+    },
     "2026-11-sales-analytics": {
       "title": "Sales analysis with filters",
       "description": "In Reports → Detailed analysis you can see purchases by customer, sales on the dates you choose, products and the strongest days and hours. Filter by customer, product, category, payment method or cashier and export to CSV.",
