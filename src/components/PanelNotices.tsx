@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { CalendarClock, MessageCircle, Sparkles } from 'lucide-react';
 import { db } from '@/lib/db';
+import { subscribeCloudStatus } from '@/lib/cloud-backup';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getDateLocale } from '@/i18n';
@@ -54,6 +55,26 @@ export default function PanelNotices() {
     // Solo al abrir la app o cambiar de tienda; no en cada cambio de ajustes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings?.deviceId]);
+
+  // Al subir una copia a la nube, y al volver a la app, se reporta para que el panel lo vea pronto.
+  useEffect(() => {
+    if (!settings) return;
+    let lastUpload: string | undefined;
+    const unsubscribe = subscribeCloudStatus((s) => {
+      if (s.lastUploadAt && s.lastUploadAt !== lastUpload) {
+        lastUpload = s.lastUploadAt;
+        void checkInWithPanel(settings, fetch, Date.now(), true);
+      }
+    });
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void checkInWithPanel(settings);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [settings]);
 
   if (!notices) return null;
   const close = () => {

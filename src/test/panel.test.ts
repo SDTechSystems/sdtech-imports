@@ -26,6 +26,7 @@ describe('panel connection', () => {
   it('sends only device, version, store name and backup dates', () => {
     expect(Object.keys(checkinBody(settings, '2026.11.28.1')).sort()).toEqual(['deviceId', 'lastBackupAt', 'lastCloudBackupAt', 'storeName', 'version']);
     expect(checkinBody(settings, '1').lastBackupAt).toBe('2026-11-27T10:00:00.000Z');
+    expect(checkinBody(settings, '1', '2026-11-28T20:00:00Z').lastCloudBackupAt).toBe('2026-11-28T20:00:00.000Z');
   });
 
   it('checks in at most once an hour and keeps the last answer offline', async () => {
@@ -38,6 +39,11 @@ describe('panel connection', () => {
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer app_x');
     await checkInWithPanel(settings, fetchMock as unknown as typeof fetch, 10_000_000_000 + 60_000);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Tras subir una copia se reporta antes de la hora, pero no más de una vez cada 10 minutos.
+    await checkInWithPanel(settings, fetchMock as unknown as typeof fetch, 10_000_000_000 + 5 * 60_000, true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await checkInWithPanel(settings, fetchMock as unknown as typeof fetch, 10_000_000_000 + 11 * 60_000, true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     const offline = vi.fn(async () => { throw new Error('offline'); });
     expect((await checkInWithPanel(settings, offline as unknown as typeof fetch, 10_000_000_000 + 4_000_000))?.releases).toHaveLength(2);
   });

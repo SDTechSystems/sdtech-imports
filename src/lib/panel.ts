@@ -1,5 +1,6 @@
 import { APP_VERSION } from '@/lib/app-version';
 import type { StoreSettings } from '@/lib/db';
+import { getCloudStatus } from '@/lib/cloud-backup';
 
 /**
  * Conexión con el panel de SD Tech Systems (panel.sdtechsystems.dev).
@@ -42,6 +43,8 @@ const CHECKIN_KEY = 'panel:last-checkin';
 
 /** Entre reportes de un mismo dispositivo. */
 export const CHECKIN_INTERVAL_MS = 60 * 60 * 1000;
+/** Después de subir una copia a la nube se reporta enseguida, pero no más de una vez cada 10 minutos. */
+export const FORCED_CHECKIN_INTERVAL_MS = 10 * 60 * 1000;
 /** Cada cuánto se repite el aviso de renovación después de cerrarlo. */
 export const RENEWAL_REPEAT_MS = 7 * 24 * 60 * 60 * 1000;
 /** Novedades que se muestran como máximo de una vez. */
@@ -77,25 +80,29 @@ const toIso = (d: Date | string | null | undefined) => {
   return Number.isNaN(t.getTime()) ? null : t.toISOString();
 };
 
-/** Datos que se envían al panel: nada de ventas ni de clientes. */
-export function checkinBody(settings: StoreSettings | undefined, version = APP_VERSION) {
+/**
+ * Datos que se envían al panel: nada de ventas ni de clientes.
+ * La fecha de la copia en la nube sale del estado de la copia automática (se guarda fuera de la base).
+ */
+export function checkinBody(settings: StoreSettings | undefined, version = APP_VERSION, cloudUploadAt = getCloudStatus().lastUploadAt) {
   return {
     deviceId: settings?.deviceId || 'sin-id',
     version,
     storeName: settings?.storeName || null,
     lastBackupAt: toIso(settings?.lastBackupAt),
-    lastCloudBackupAt: toIso(settings?.lastCloudBackupAt),
+    lastCloudBackupAt: toIso(cloudUploadAt ?? settings?.lastCloudBackupAt),
   };
 }
 
 /**
- * Reporta este dispositivo al panel (como mucho una vez por hora) y guarda la respuesta.
+ * Reporta este dispositivo al panel (como mucho una vez por hora, o cada 10 minutos si `force`,
+ * por ejemplo después de subir una copia) y guarda la respuesta.
  * Sin internet o sin panel configurado devuelve lo último guardado.
  */
-export async function checkInWithPanel(settings: StoreSettings | undefined, fetchImpl: typeof fetch = fetch, now = Date.now()): Promise<PanelState | null> {
+export async function checkInWithPanel(settings: StoreSettings | undefined, fetchImpl: typeof fetch = fetch, now = Date.now(), force = false): Promise<PanelState | null> {
   const config = panelConfig();
   if (!config || !settings) return null;
-  if (now - read<number>(CHECKIN_KEY, 0) < CHECKIN_INTERVAL_MS) return loadPanelState();
+  if (now - read<number>(CHECKIN_KEY, 0) < (force ? FORCED_CHECKIN_INTERVAL_MS : CHECKIN_INTERVAL_MS)) return loadPanelState();
   try {
     const res = await fetchImpl(config.url, {
       method: 'POST',
