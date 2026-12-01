@@ -24,6 +24,13 @@ export interface WhatsNewFeature {
 
 export const FEATURES: WhatsNewFeature[] = [
   {
+    id: '2026-12-import-in-transit',
+    icon: Plane,
+    iconColor: 'text-amber-500 bg-amber-500/10',
+    publishedAt: '2026-12-01',
+    cta: { to: '/products' },
+  },
+  {
     id: '2026-11-receipt-branding',
     icon: Receipt,
     iconColor: 'text-primary bg-primary/10',

@@ -71,6 +71,11 @@
     "skip": "Skip"
   },
   "whatsNewFeatures": {
+    "2026-12-import-in-transit": {
+      "title": "Import new products even while they are on the way",
+      "description": "In Products → Import, initial stock can be 0 or empty. Write the quantity in the \"In transit\" column (and the supplier) and it is saved as an in-transit purchase: it is added to stock when you mark it as received on the home screen. Columns are matched by name, so the inventory CSV works too.",
+      "ctaLabel": "Go to Products"
+    },
     "2026-11-receipt-branding": {
       "title": "Your logo, your color and a receipt that fits",
       "description": "In Settings → Receipt upload your whole logo (no cropping), add your tax ID or social media, choose which details to show, the logo size and paper width. In Settings → Theme you can use your exact brand color; Excel files use it too.",

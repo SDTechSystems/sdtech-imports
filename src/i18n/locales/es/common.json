@@ -71,6 +71,11 @@
     "skip": "Omitir"
   },
   "whatsNewFeatures": {
+    "2026-12-import-in-transit": {
+      "title": "Importa productos nuevos aunque vengan en camino",
+      "description": "En Productos → Importar el stock inicial puede ir en 0 o vacío. Escribe la cantidad en la columna «En tránsito» (y el proveedor) y quedará como compra en tránsito: suma al inventario cuando la marques como recibida en el inicio. Las columnas se reconocen por su nombre, así que también sirve el CSV de inventario.",
+      "ctaLabel": "Ir a Productos"
+    },
     "2026-11-receipt-branding": {
       "title": "Tu logo, tu color y un recibo a tu medida",
       "description": "En Ajustes → Recibo sube el logo completo (sin recortes), agrega NIT o redes, elige qué datos mostrar, el tamaño del logo y el ancho del papel. En Ajustes → Tema puedes usar el color exacto de tu marca; los Excel también lo usan.",

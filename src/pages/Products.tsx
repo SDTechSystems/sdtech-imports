@@ -22,7 +22,7 @@ import BarcodeScanner from '@/components/BarcodeScanner';
 import { useTranslation } from 'react-i18next';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table';
 import { downloadOrShareFile } from '@/lib/file-utils';
-import { buildCsv, dataRows, parseCsv, validateProductRows, type ProductImportRow } from '@/lib/product-import';
+import { buildCsv, dataRows, parseCsv, resolveColumns, saveImportedProducts, validateProductRows, MAX_IMPORT_COLUMNS, type ProductImportRow } from '@/lib/product-import';
 import { CURRENCY_SYMBOL, NUMBER_LOCALE } from '@/lib/currency';
 
 
@@ -193,12 +193,15 @@ export default function Produk() {
     t('excel.template.headerPrice'), t('excel.template.headerHpp'), t('excel.template.headerTrackStock'),
     t('excel.template.headerStock'), t('excel.template.headerUnit'), t('excel.template.headerBarcode'),
     t('excel.template.headerDescription'), t('excel.template.headerPreorder'),
+    t('excel.template.headerInTransit'), t('excel.template.headerSupplier'),
   ];
   const templateSamples = (): (string | number)[][] => [
     [t('excel.template.sample1Name'), t('excel.template.sample1Sku'), t('excel.template.sample1Category'), 35000, 21500,
-      t('excel.template.yes'), 9, t('excel.template.sample1Unit'), '', t('excel.template.sample1Description'), t('excel.template.no')],
+      t('excel.template.yes'), 0, t('excel.template.sample1Unit'), '', t('excel.template.sample1Description'), t('excel.template.no'),
+      6, t('excel.template.sampleSupplier')],
     [t('excel.template.sample2Name'), t('excel.template.sample2Sku'), t('excel.template.sample2Category'), 56000, 31400,
-      t('excel.template.yes'), 0, t('excel.template.sample2Unit'), '', t('excel.template.sample2Description'), t('excel.template.yes')],
+      t('excel.template.yes'), 0, t('excel.template.sample2Unit'), '', t('excel.template.sample2Description'), t('excel.template.yes'),
+      '', ''],
   ];
 
   const downloadCsvTemplate = async () => {
@@ -223,7 +226,7 @@ export default function Produk() {
       const ExcelJS = (ExcelJSModule as unknown as { default?: typeof ExcelJSModule }).default ?? ExcelJSModule;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet(t('excel.template.sheetName'));
-      const widths = [30, 15, 18, 15, 12, 22, 13, 12, 16, 40, 20];
+      const widths = [30, 15, 18, 15, 12, 22, 13, 12, 16, 40, 20, 14, 18];
       worksheet.columns = templateHeaders().map((header, i) => ({ header, width: widths[i] }));
 
       const accent = excelAccent((await db.storeSettings.toCollection().first())?.themeColor);
@@ -278,7 +281,7 @@ export default function Produk() {
     const table: string[][] = [];
     worksheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
       const values: string[] = [];
-      for (let col = 1; col <= 11; col++) {
+      for (let col = 1; col <= MAX_IMPORT_COLUMNS; col++) {
         const v = row.getCell(col).value;
         let text = '';
         if (v && typeof v === 'object') {
@@ -315,7 +318,7 @@ export default function Produk() {
         units: units || [],
         existingSkus: new Map(allDbProducts.map((p) => [p.sku.toLowerCase().trim(), p.name])),
         t: (key) => t(key),
-      }));
+      }, resolveColumns(table[0] ?? [])));
       setHasMoreThan100(truncated);
     } catch (err) {
       console.error(err);
@@ -334,45 +337,15 @@ export default function Produk() {
     }
 
     try {
-      const now = new Date();
-      const key = (s: string) => s.toLowerCase().trim();
-      await db.transaction('rw', db.products, db.categories, db.units, async () => {
-        // Crea las categorías y unidades que el archivo trae y aún no existen.
-        const catIds = new Map((await db.categories.where('isDeleted').equals(0).toArray()).map(c => [key(c.name), c.id!]));
-        const unitNames = new Set((await db.units.where('isDeleted').equals(0).toArray()).map(u => key(u.name)));
-        for (const r of validRows) {
-          if (!catIds.has(key(r.categoryName))) {
-            const id = await db.categories.add({ name: r.categoryName.trim(), color: '#95A5A6', icon: '📦', createdAt: now, isDeleted: 0, deletedAt: null });
-            catIds.set(key(r.categoryName), id as number);
-          }
-          if (!unitNames.has(key(r.unit))) {
-            await db.units.add({ name: r.unit.trim(), isDefault: 0, createdAt: now, isDeleted: 0, deletedAt: null });
-            unitNames.add(key(r.unit));
-          }
-        }
-        await db.products.bulkAdd(validRows.map(r => ({
-          name: r.name,
-          sku: r.sku,
-          categoryId: catIds.get(key(r.categoryName))!,
-          price: r.price,
-          hpp: r.hpp,
-          stock: r.trackStock ? r.stock : 0,
-          trackStock: r.trackStock,
-          preorder: r.preorder || undefined,
-          unit: r.unit,
-          barcode: r.barcode,
-          description: r.description,
-          photo: undefined,
-          createdAt: now,
-          updatedAt: now,
-          isDeleted: 0,
-          deletedAt: null,
-          createdBy: currentUser?.id,
-          updatedBy: currentUser?.id,
-        })));
+      const result = await saveImportedProducts(validRows, {
+        userId: currentUser?.id,
+        note: t('excel.inTransitNote', { file: importFile?.name ?? '' }),
       });
-
-      toast.success(t('excel.toastSuccess', { count: validRows.length }));
+      if (result.inTransit > 0) {
+        toast.success(t('excel.toastSuccessInTransit', { count: result.products, transit: result.inTransit }));
+      } else {
+        toast.success(t('excel.toastSuccess', { count: result.products }));
+      }
       setImportDialogOpen(false);
       setImportRows([]);
       setImportFile(null);
@@ -833,6 +806,8 @@ export default function Produk() {
                           <TableHead className="font-bold">{t('excel.colCategory')}</TableHead>
                           <TableHead className="font-bold text-right">{t('excel.colPrice')}</TableHead>
                           <TableHead className="font-bold">{t('excel.colUnit')}</TableHead>
+                          <TableHead className="font-bold text-right">{t('excel.colStock')}</TableHead>
+                          <TableHead className="font-bold text-right">{t('excel.colInTransit')}</TableHead>
                           <TableHead className="font-bold">{t('excel.status')}</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -850,6 +825,14 @@ export default function Produk() {
                             <TableCell>{row.categoryName || '-'}</TableCell>
                             <TableCell className="text-right font-mono">{rp(row.price)}</TableCell>
                             <TableCell>{row.unit || '-'}</TableCell>
+                            <TableCell className="text-right font-mono">{row.trackStock ? row.stock : '-'}</TableCell>
+                            <TableCell className="text-right font-mono">
+                              {row.inTransit > 0 ? (
+                                <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+                                  <Plane className="w-3 h-3" />{row.inTransit}
+                                </span>
+                              ) : '-'}
+                            </TableCell>
                             <TableCell>
                               {row.isValid ? (
                                 <div className="space-y-1">
