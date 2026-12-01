@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { db, type Product } from '@/lib/db';
 import { applyInventoryRows, buildInventoryRows, mapColumns, parseInventoryTable } from '@/lib/inventory-csv';
 import { parseCsv } from '@/lib/product-import';
+import { receiveStockIn } from '@/lib/imports';
 
 const t = (key: string, opts?: Record<string, unknown>) => (opts ? `${key} ${JSON.stringify(opts)}` : key);
 
@@ -104,6 +105,25 @@ describe('applyInventoryRows', () => {
     const ins = await db.stockIns.toArray();
     expect(ins).toHaveLength(2);
     expect(ins.every((s) => s.supplierId === 7 && s.status === undefined)).toBe(true);
+  });
+
+  it('records an in-transit entry as one order without touching stock until received', async () => {
+    const list = await db.products.toArray();
+    const { rows } = parseInventoryTable(
+      parseCsv('SKU;Producto;Cantidad que llegó;Costo unitario\nMOUSE;Mouse;6;3000\nCABLE;Cable;4;1500\n'),
+      'entry',
+      { products: list, t },
+    );
+    expect(await applyInventoryRows({ rows, mode: 'entry', supplierId: 7, note: 'CSV', inTransit: true })).toBe(2);
+    expect(await db.products.get(1)).toMatchObject({ stock: 10, hpp: 2000 });
+    expect(await db.products.get(2)).toMatchObject({ stock: 0 });
+    const ins = await db.stockIns.toArray();
+    expect(ins.every((s) => s.status === 'in_transit' && s.supplierId === 7)).toBe(true);
+    expect(new Set(ins.map((s) => s.orderId)).size).toBe(1);
+    expect(ins[0].orderId).toBeTruthy();
+
+    await receiveStockIn(ins[0].id!);
+    expect(await db.products.get(1)).toMatchObject({ stock: 16, hpp: 2375 });
   });
 
   it('applies a count as a completed stock take with movements for the difference', async () => {

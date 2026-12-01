@@ -8,6 +8,7 @@
  */
 import { db, isStockManaged, type Product } from '@/lib/db';
 import { buildCsv, cleanNumber, parseCsv } from '@/lib/product-import';
+import { newOrderId } from '@/lib/imports';
 
 export type InventoryMode = 'entry' | 'count';
 
@@ -31,7 +32,8 @@ const COLUMN_RULES: [ColumnKey, (h: string) => boolean][] = [
   ['qty', (h) =>
     h.startsWith('cantidad') || h.startsWith('quantity') || h === 'qty' || h === 'unidades' || h === 'units' ||
     h.startsWith('existencia') || h === 'stock' || h.startsWith('conteo') || h.startsWith('count') ||
-    h.startsWith('entrada') || h.startsWith('incoming') || h.startsWith('llego') || h.startsWith('arrived')],
+    h.startsWith('entrada') || h.startsWith('incoming') || h.startsWith('llego') || h.startsWith('arrived') ||
+    h.startsWith('entransito') || h.startsWith('encamino') || h.startsWith('intransit')],
   ['notes', (h) => h.startsWith('nota') || h.startsWith('note') || h.startsWith('observ')],
   ['name', (h) => h === 'producto' || h === 'nombre' || h === 'product' || h === 'name' || h.startsWith('nombredel') || h === 'productname'],
 ];
@@ -310,14 +312,48 @@ export interface ApplyOptions {
   userId?: number;
   /** Nota que queda en cada movimiento, p. ej. "Entrada por CSV (inventario.csv)". */
   note: string;
+  /**
+   * Solo en modo entrada: la mercancía ya se pagó pero viene en camino. Se
+   * guarda como compra en tránsito (un solo pedido) y no suma al inventario
+   * hasta marcarla como recibida.
+   */
+  inTransit?: boolean;
   now?: Date;
 }
 
 /** Guarda en la base de datos las filas válidas. Devuelve cuántos productos cambió. */
-export async function applyInventoryRows({ rows, mode, supplierId = 0, userId, note, now = new Date() }: ApplyOptions): Promise<number> {
+export async function applyInventoryRows({ rows, mode, supplierId = 0, userId, note, inTransit = false, now = new Date() }: ApplyOptions): Promise<number> {
   const valid = rows.filter((r) => r.isValid && r.productId !== undefined);
   if (valid.length === 0) return 0;
   let changed = 0;
+
+  if (mode === 'entry' && inTransit) {
+    const lines = valid.filter((r) => (r.qty ?? 0) > 0);
+    const orderId = lines.length > 1 ? newOrderId() : undefined;
+    await db.transaction('rw', [db.products, db.stockIns], async () => {
+      for (const r of lines) {
+        const product = await db.products.get(r.productId!);
+        if (!product || product.isDeleted) continue;
+        const qty = r.qty ?? 0;
+        await db.stockIns.add({
+          productId: product.id!,
+          supplierId,
+          quantity: qty,
+          buyPrice: r.cost,
+          totalPrice: Math.round(qty * r.cost),
+          date: now,
+          notes: [note, r.notes].filter(Boolean).join(' · '),
+          status: 'in_transit',
+          orderId,
+          receivedAt: null,
+          createdBy: userId,
+          updatedAt: now,
+        });
+        changed++;
+      }
+    });
+    return changed;
+  }
 
   await db.transaction('rw', [db.products, db.stockIns, db.stockOuts, db.hppHistory, db.stockOpnames, db.stockOpnameItems], async () => {
     let opnameId: number | undefined;
