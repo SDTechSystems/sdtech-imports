@@ -549,7 +549,19 @@
       "rateUsed": "Rate used",
       "markOrderReceived": "Whole order arrived",
       "markSomeReceived_one": "Mark {{count}} product as received",
-      "markSomeReceived_other": "Mark {{count}} products as received"
+      "markSomeReceived_other": "Mark {{count}} products as received",
+      "deletePurchase": "Delete purchase",
+      "deleteOrder": "Delete order",
+      "deleteSome_one": "Delete {{count}} selected product",
+      "deleteSome_other": "Delete {{count}} selected products",
+      "deleteConfirmTitle_one": "Delete this in-transit purchase?",
+      "deleteConfirmTitle_other": "Delete {{count}} in-transit purchases?",
+      "deleteConfirmDesc": "They are removed from the purchase log. Since they had not arrived yet, product stock and cost do not change. This cannot be undone.",
+      "deleteCancel": "Cancel",
+      "deleteConfirm": "Delete",
+      "deletedToast_one": "Deleted {{count}} in-transit purchase",
+      "deletedToast_other": "Deleted {{count}} in-transit purchases",
+      "deleteError": "Could not delete the purchase"
     },
     "csv": "CSV"
   },

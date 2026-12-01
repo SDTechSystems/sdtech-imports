@@ -191,22 +191,22 @@ export default function StockInPage() {
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Link to="/settings">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Link to="/settings" className="shrink-0">
             <Button variant="ghost" size="icon" className="h-8 w-8"><ChevronLeft className="w-4 h-4" /></Button>
           </Link>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <ArrowDownToLine className="w-5 h-5 text-success" />
-            {t('stockIn.title')}
+          <h1 className="text-lg min-[400px]:text-xl font-bold flex items-center gap-2 min-w-0 leading-tight">
+            <ArrowDownToLine className="w-5 h-5 text-success shrink-0" />
+            <span className="min-w-0 break-words">{t('stockIn.title')}</span>
           </h1>
         </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => setCsvOpen(true)} className="h-9 gap-1.5" aria-label={t('stockIn.csv')} title={t('stockIn.csv')}>
-            <FileSpreadsheet className="w-4 h-4" /> <span className="hidden min-[400px]:inline">{t('stockIn.csv')}</span>
+        <div className="flex gap-2 shrink-0">
+          <Button size="sm" variant="outline" onClick={() => setCsvOpen(true)} className="h-9 gap-1.5 px-2.5 min-[480px]:px-3" aria-label={t('stockIn.csv')} title={t('stockIn.csv')}>
+            <FileSpreadsheet className="w-4 h-4" /> <span className="hidden min-[480px]:inline">{t('stockIn.csv')}</span>
           </Button>
-          <Button size="sm" onClick={openAdd} className="h-9 gap-1.5">
-            <Plus className="w-4 h-4" /> {t('stockIn.add')}
+          <Button size="sm" onClick={openAdd} className="h-9 gap-1.5 px-2.5 min-[480px]:px-3" aria-label={t('stockIn.add')} title={t('stockIn.add')}>
+            <Plus className="w-4 h-4" /> <span className="hidden min-[480px]:inline">{t('stockIn.add')}</span>
           </Button>
         </div>
       </div>

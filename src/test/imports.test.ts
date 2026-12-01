@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { db } from '@/lib/db';
-import { landedCost, weightedAverageCost, receiveStockIn, inTransitByProduct, splitOrderCost } from '@/lib/imports';
+import { landedCost, weightedAverageCost, receiveStockIn, inTransitByProduct, splitOrderCost, deleteInTransitStockIns } from '@/lib/imports';
 import { generateVerifyCode, isValidVerifyCode, getVerifyBaseUrl, verifyUrl } from '@/lib/receipt-verify';
 import { escposQr } from '@/lib/printer';
 
@@ -105,5 +105,23 @@ describe('splitOrderCost', () => {
   it('con una sola línea equivale a landedCost', () => {
     const [one] = splitOrderCost([{ quantity: 4, unitPrice: 24.99 }], 4100, 60000);
     expect(one).toEqual(landedCost({ quantity: 4, usdUnitPrice: 24.99, exchangeRate: 4100, shippingCost: 60000 }));
+  });
+});
+
+describe('deleteInTransitStockIns', () => {
+  beforeEach(async () => {
+    await db.stockIns.clear();
+  });
+
+  it('borra solo las compras que siguen en tránsito', async () => {
+    const base = { productId: 1, supplierId: 0, quantity: 3, buyPrice: 100, totalPrice: 300, date: new Date(), notes: '' };
+    const [a, b, c] = (await db.stockIns.bulkAdd([
+      { ...base, status: 'in_transit', orderId: 'PED-1' },
+      { ...base, status: 'in_transit', orderId: 'PED-1' },
+      { ...base, status: 'received' },
+    ], { allKeys: true })) as number[];
+    expect(await deleteInTransitStockIns([a, b, c, 999])).toBe(2);
+    const left = await db.stockIns.toArray();
+    expect(left.map((s) => s.id)).toEqual([c]);
   });
 });
