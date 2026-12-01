@@ -138,6 +138,21 @@ export async function receiveStockIns(ids: number[], receivedAt = new Date()): P
   return count;
 }
 
+/**
+ * Borra compras que siguen en tránsito (por ejemplo, un pedido registrado por
+ * error o cancelado). Como todavía no sumaron al inventario, no hay que
+ * deshacer stock ni costo. Las compras ya recibidas no se tocan.
+ * Devuelve cuántas borró.
+ */
+export async function deleteInTransitStockIns(ids: number[]): Promise<number> {
+  return db.transaction('rw', db.stockIns, async () => {
+    const rows = await db.stockIns.bulkGet(ids);
+    const deletable = rows.filter((r): r is StockIn => !!r && isInTransit(r)).map((r) => r.id!);
+    await db.stockIns.bulkDelete(deletable);
+    return deletable.length;
+  });
+}
+
 /** Unidades en camino por producto (para mostrarlas junto al inventario). */
 export async function inTransitByProduct(): Promise<Map<number, number>> {
   const rows = await db.stockIns.where('status').equals('in_transit').toArray();

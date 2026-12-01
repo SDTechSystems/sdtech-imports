@@ -1,14 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { differenceInCalendarDays, format } from 'date-fns';
-import { PackageCheck, Plane } from 'lucide-react';
+import { PackageCheck, Plane, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { db } from '@/lib/db';
 import { formatCurrency } from '@/lib/currency';
-import { ORIGIN_FLAG, formatUsd, isInTransit, receiveStockIns } from '@/lib/imports';
+import { ORIGIN_FLAG, deleteInTransitStockIns, formatUsd, isInTransit, receiveStockIns } from '@/lib/imports';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { getDateLocale } from '@/i18n';
 
@@ -22,6 +26,7 @@ export default function ReceiveImportDialog({ stockInId, onClose }: Props) {
   const { t, i18n } = useTranslation('settings');
   const dateLocale = getDateLocale(i18n.language);
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const si = useLiveQuery(() => (stockInId ? db.stockIns.get(stockInId) : undefined), [stockInId]);
   const product = useLiveQuery(() => (si ? db.products.get(si.productId) : undefined), [si?.productId]);
@@ -59,6 +64,24 @@ export default function ReceiveImportDialog({ stockInId, onClose }: Props) {
       onClose();
     } catch {
       toast.error(t('stockIn.import.receiveError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Lo que se borraría: en un pedido, los productos marcados; si no, la compra abierta.
+  const deleteIds = isOrder ? [...selected] : si?.id ? [si.id] : [];
+  const deletingAll = !isOrder || selected.size === pending.length;
+
+  const handleDelete = async () => {
+    setSaving(true);
+    try {
+      const done = await deleteInTransitStockIns(deleteIds);
+      if (done) toast.success(t('stockIn.import.deletedToast', { count: done }));
+      setConfirmDelete(false);
+      onClose();
+    } catch {
+      toast.error(t('stockIn.import.deleteError'));
     } finally {
       setSaving(false);
     }
@@ -165,6 +188,19 @@ export default function ReceiveImportDialog({ stockInId, onClose }: Props) {
                       : t('stockIn.import.markSomeReceived', { count: selected.size })
                     : t('stockIn.import.markReceived')}
                 </Button>
+                <Button
+                  variant="outline"
+                  className="w-full h-10 gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setConfirmDelete(true)}
+                  disabled={saving || deleteIds.length === 0}
+                >
+                  <Trash2 className="w-4 h-4" />
+                  {isOrder
+                    ? deletingAll
+                      ? t('stockIn.import.deleteOrder')
+                      : t('stockIn.import.deleteSome', { count: deleteIds.length })
+                    : t('stockIn.import.deletePurchase')}
+                </Button>
               </>
             ) : (
               <p className="text-xs text-success font-medium">{t('stockIn.import.alreadyReceived')}</p>
@@ -172,6 +208,20 @@ export default function ReceiveImportDialog({ stockInId, onClose }: Props) {
           </div>
         )}
       </DialogContent>
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-md rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('stockIn.import.deleteConfirmTitle', { count: deleteIds.length })}</AlertDialogTitle>
+            <AlertDialogDescription>{t('stockIn.import.deleteConfirmDesc')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>{t('stockIn.import.deleteCancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); void handleDelete(); }} disabled={saving} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {t('stockIn.import.deleteConfirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }

@@ -549,7 +549,19 @@
       "rateUsed": "Tasa usada",
       "markOrderReceived": "Llegó todo el pedido",
       "markSomeReceived_one": "Marcar {{count}} producto como recibido",
-      "markSomeReceived_other": "Marcar {{count}} productos como recibidos"
+      "markSomeReceived_other": "Marcar {{count}} productos como recibidos",
+      "deletePurchase": "Borrar compra",
+      "deleteOrder": "Borrar pedido",
+      "deleteSome_one": "Borrar {{count}} producto marcado",
+      "deleteSome_other": "Borrar {{count}} productos marcados",
+      "deleteConfirmTitle_one": "¿Borrar esta compra en tránsito?",
+      "deleteConfirmTitle_other": "¿Borrar {{count}} compras en tránsito?",
+      "deleteConfirmDesc": "Se borran del registro de compras. Como todavía no habían llegado, el inventario y el costo de los productos no cambian. No se puede deshacer.",
+      "deleteCancel": "Cancelar",
+      "deleteConfirm": "Borrar",
+      "deletedToast_one": "Se borró {{count}} compra en tránsito",
+      "deletedToast_other": "Se borraron {{count}} compras en tránsito",
+      "deleteError": "No se pudo borrar la compra"
     },
     "csv": "CSV"
   },
