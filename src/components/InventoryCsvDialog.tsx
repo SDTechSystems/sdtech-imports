@@ -5,8 +5,9 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import {
   AlertTriangle, ArrowRight, CheckCircle2, ClipboardList, Download, FileSpreadsheet, Loader2, Package, PackagePlus,
-  Upload, XCircle,
+  Plane, Upload, XCircle,
 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
 import { db } from '@/lib/db';
 import { useAuth } from '@/hooks/use-auth';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -42,6 +43,7 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
   const canImport = can('manage_stock_inout');
   const [mode, setMode] = useState<InventoryMode>(defaultMode);
   const [supplierId, setSupplierId] = useState('0');
+  const [inTransit, setInTransit] = useState(false);
   const [fileName, setFileName] = useState('');
   const [result, setResult] = useState<InventoryParseResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -118,6 +120,8 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
   // Errores primero, luego los que cambian; los que no cambian se omiten de la lista.
   const visible = [...invalid, ...valid];
 
+  const transitEntry = mode === 'entry' && inTransit;
+
   const apply = async () => {
     if (valid.length === 0) return;
     setSaving(true);
@@ -129,8 +133,9 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
         supplierId: Number(supplierId) || 0,
         userId: currentUser?.id,
         note,
+        inTransit: transitEntry,
       });
-      toast.success(t(mode === 'entry' ? 'inventoryCsv.entrySaved' : 'inventoryCsv.countSaved', { count: changed }));
+      toast.success(t(transitEntry ? 'inventoryCsv.transitSaved' : mode === 'entry' ? 'inventoryCsv.entrySaved' : 'inventoryCsv.countSaved', { count: changed }));
       close(false);
     } catch (err) {
       console.error(err);
@@ -216,6 +221,15 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
                         ...(suppliers ?? []).map((s) => ({ value: String(s.id), label: s.name })),
                       ]}
                     />
+                    <label className="flex items-start gap-3 rounded-lg border border-border p-3 cursor-pointer">
+                      <Switch checked={inTransit} onCheckedChange={setInTransit} className="mt-0.5" />
+                      <span className="space-y-0.5">
+                        <span className="flex items-center gap-1.5 text-sm font-medium">
+                          <Plane className="w-4 h-4 text-amber-500" /> {t('inventoryCsv.inTransitLabel')}
+                        </span>
+                        <span className="block text-[11px] text-muted-foreground leading-snug">{t('inventoryCsv.inTransitDesc')}</span>
+                      </span>
+                    </label>
                   </div>
                 )}
 
@@ -243,7 +257,7 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-medium truncate">{fileName}</span>
               <span className="shrink-0 rounded-full bg-primary/10 text-primary px-2 py-0.5 font-semibold">
-                {t(mode === 'entry' ? 'inventoryCsv.modeEntry' : 'inventoryCsv.modeCount')}
+                {t(transitEntry ? 'inventoryCsv.modeTransit' : mode === 'entry' ? 'inventoryCsv.modeEntry' : 'inventoryCsv.modeCount')}
               </span>
             </div>
 
@@ -313,6 +327,12 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
                               </p>
                             ))}
                           </div>
+                        ) : transitEntry ? (
+                          <div className="mt-1.5 flex items-center gap-1 rounded-md px-2 py-1 text-xs bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                            <Plane className="w-3 h-3 shrink-0" />
+                            <span className="text-[10px]">{t('inventoryCsv.inTransitRow')}</span>
+                            <span className="ml-auto font-mono font-semibold">+{qty(r.qty ?? 0)} {r.unit}</span>
+                          </div>
                         ) : (
                           <div className={cn('mt-1.5 flex items-center gap-1 rounded-md px-2 py-1 text-xs', r.newStock !== r.currentStock ? 'bg-primary/5' : 'bg-muted/40 text-muted-foreground')}>
                             <Package className="w-3 h-3 shrink-0" />
@@ -337,7 +357,7 @@ export default function InventoryCsvDialog({ open, onOpenChange, defaultMode = '
               </Button>
               <Button className="w-full sm:w-auto gap-1.5" disabled={valid.length === 0 || saving} onClick={apply}>
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                {t(mode === 'entry' ? 'inventoryCsv.applyEntry' : 'inventoryCsv.applyCount', { count: valid.length })}
+                {t(transitEntry ? 'inventoryCsv.applyTransit' : mode === 'entry' ? 'inventoryCsv.applyEntry' : 'inventoryCsv.applyCount', { count: valid.length })}
               </Button>
             </div>
           </div>

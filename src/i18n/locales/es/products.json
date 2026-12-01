@@ -244,6 +244,12 @@
     "stockLabel": "Existencias",
     "colStock": "Existencias",
     "colQtyIn": "Cantidad que llegó",
-    "errorPendingPreorder": "Producto por encargo con {{count}} unidades vendidas por entregar; ajústalo a mano para no perderlas"
+    "errorPendingPreorder": "Producto por encargo con {{count}} unidades vendidas por entregar; ajústalo a mano para no perderlas",
+    "inTransitLabel": "Viene en camino (en tránsito)",
+    "inTransitDesc": "Actívalo si ya pagaste la mercancía pero no ha llegado. Queda como un pedido en tránsito y no suma al inventario hasta que lo marques como recibido en el inicio.",
+    "inTransitRow": "En camino",
+    "modeTransit": "Pedido en tránsito",
+    "applyTransit": "Registrar {{count}} productos en camino",
+    "transitSaved": "{{count}} productos quedaron en tránsito. Márcalos como recibidos cuando lleguen."
   }
 }

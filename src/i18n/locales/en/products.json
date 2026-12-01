@@ -244,6 +244,12 @@
     "stockLabel": "Stock",
     "colStock": "Stock",
     "colQtyIn": "Quantity received",
-    "errorPendingPreorder": "Made-to-order product with {{count}} sold units still to deliver; adjust it by hand so they are not lost"
+    "errorPendingPreorder": "Made-to-order product with {{count}} sold units still to deliver; adjust it by hand so they are not lost",
+    "inTransitLabel": "On the way (in transit)",
+    "inTransitDesc": "Turn it on if you already paid for the goods but they have not arrived. They are saved as an in-transit order and are not added to stock until you mark them as received on the home screen.",
+    "inTransitRow": "On the way",
+    "modeTransit": "In-transit order",
+    "applyTransit": "Record {{count}} products on the way",
+    "transitSaved": "{{count}} products are now in transit. Mark them as received when they arrive."
   }
 }
